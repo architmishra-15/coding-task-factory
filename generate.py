@@ -47,7 +47,7 @@ def generate(repo, output):
         write(folder / "solution/reference.patch", patch)
         write(folder / "solution/solve.sh", "#!/bin/sh\nset -eu\ncd /app\ngit apply /solution/reference.patch\n")
         write(folder / "environment/Dockerfile", f"""FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git less && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN git init && git remote add origin https://github.com/pallets/click && git fetch --depth 1 origin {BASE} && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = "{BASE}"
 RUN pip install --no-cache-dir -e . pytest==8.4.2
@@ -88,3 +88,4 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     generate(args.repo.resolve(), args.output.resolve())
+
