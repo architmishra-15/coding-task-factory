@@ -1,0 +1,10 @@
+[
+  "test_feature.py::test_valid_0",
+  "test_feature.py::test_valid_1",
+  "test_feature.py::test_valid_2",
+  "test_feature.py::test_invalid_0",
+  "test_feature.py::test_invalid_1",
+  "test_feature.py::test_invalid_2",
+  "test_feature.py::test_invalid_3",
+  "test_feature.py::test_invalid_4"
+]

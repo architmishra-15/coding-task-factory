@@ -1,0 +1,34 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,23 @@
+     default: str
+     range: str
+     required: str
++
++
++class OrderedMask(ParamType):
++    name = "orderedmask"
++
++    def convert(self, value, param, ctx):
++        import re
++
++        try:
++            enabled = set()
++            for token in value.split(","):
++                if not re.fullmatch(r"[+-][a-z][a-z0-9_]*", token):
++                    raise ValueError
++                if token[0] == "+":
++                    enabled.add(token[1:])
++                else:
++                    enabled.discard(token[1:])
++            return frozenset(enabled)
++        except (ValueError, TypeError):
++            self.fail("Invalid OrderedMask value", param, ctx)
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,5 @@
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++
++from .types import OrderedMask as OrderedMask

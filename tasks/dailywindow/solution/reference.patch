@@ -1,0 +1,36 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,25 @@
+     default: str
+     range: str
+     required: str
++
++
++class DailyWindow(ParamType):
++    name = "dailywindow"
++
++    def convert(self, value, param, ctx):
++        import re
++
++        try:
++            match = re.fullmatch(r"([0-9]{2}):([0-9]{2})-([0-9]{2}):([0-9]{2})", value)
++            if not match:
++                raise ValueError
++            h1, m1, h2, m2 = map(int, match.groups())
++            if max(h1, h2) > 23 or max(m1, m2) > 59:
++                raise ValueError
++            start = h1 * 60 + m1
++            duration = (h2 * 60 + m2 - start) % 1440
++            if duration == 0:
++                raise ValueError
++            return start, duration
++        except (ValueError, TypeError):
++            self.fail("Invalid DailyWindow value", param, ctx)
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,5 @@
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++
++from .types import DailyWindow as DailyWindow

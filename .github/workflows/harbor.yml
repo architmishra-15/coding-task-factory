@@ -1,0 +1,33 @@
+name: Harbor validation
+on: [push, workflow_dispatch]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [nop, oracle]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'harbor==0.25.0'
+      - name: Rebuild task packages from Click
+        run: |
+          git clone -q --depth 1 --branch 8.5.1 https://github.com/pallets/click "$RUNNER_TEMP/click"
+          python generate.py "$RUNNER_TEMP/click" "$RUNNER_TEMP/generated"
+          diff -ru tasks "$RUNNER_TEMP/generated"
+      - name: Validate five tasks
+        run: |
+          set -eu
+          for task in tasks/*; do
+            name=$(basename "$task")
+            harbor run -p "$task" -a "${{ matrix.agent }}" -k 1 -o runs --job-name "$name" --no-delete -y
+            python check_reward.py "runs/$name" "${{ matrix.agent }}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-${{ matrix.agent }}
+          path: runs/

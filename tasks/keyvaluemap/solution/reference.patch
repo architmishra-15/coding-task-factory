@@ -1,0 +1,32 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,21 @@
+     default: str
+     range: str
+     required: str
++
++
++class KeyValueMap(ParamType):
++    name = "keyvaluemap"
++
++    def convert(self, value, param, ctx):
++        import re
++
++        try:
++            result = {}
++            for entry in value.split(","):
++                key, separator, item = entry.partition("=")
++                if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) or key in result:
++                    raise ValueError
++                result[key] = item
++            return result
++        except (ValueError, TypeError):
++            self.fail("Invalid KeyValueMap value", param, ctx)
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,5 @@
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++
++from .types import KeyValueMap as KeyValueMap

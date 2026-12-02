@@ -1,0 +1,36 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,25 @@
+     default: str
+     range: str
+     required: str
++
++
++class PortSet(ParamType):
++    name = "portset"
++
++    def convert(self, value, param, ctx):
++        import re
++
++        try:
++            ports = set()
++            for token in value.split(","):
++                match = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", token)
++                if not match:
++                    raise ValueError
++                low = int(match[1])
++                high = int(match[2] or match[1])
++                if not 1 <= low <= high <= 65535:
++                    raise ValueError
++                ports.update(range(low, high + 1))
++            return tuple(sorted(ports))
++        except (ValueError, TypeError):
++            self.fail("Invalid PortSet value", param, ctx)
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,5 @@
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++
++from .types import PortSet as PortSet
