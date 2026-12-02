@@ -39,3 +39,6 @@ Click 8.5.1 (BSD-3-Clause), pytest, Git, Docker, Harbor 0.25.0, GitHub Actions a
 [Watch the captioned demo](https://architmishra-15.github.io/coding-task-factory/). Reproduce the recorded mutation with `python experiment.py click` after installing pytest. It generates five packages in a temporary directory, verifies the daily-window reference, then removes midnight rollover. Six feature cases still pass and the overnight case detects the fault.
 
 Development correction: the initial slim Docker image omitted the less pager used by Click tests. Its first reference trial passed all eight new ByteSize cases but failed 24 upstream pager cases. The generator now installs less, and the workflow also checks regression JUnit output on nop runs to prevent that environment failure from masquerading as a valid baseline.
+
+## Verified Harbor results
+[Ten completed Docker trials](https://github.com/architmishra-15/coding-task-factory/actions/runs/46934179176) ran with Harbor 0.25.0. All five nop trials earned 0.0 and all five oracle trials earned 1.0. Upstream regressions passed on every trial. The evidence directory preserves per-trial verifier logs and rewards. The suite contains 39 new feature cases.
