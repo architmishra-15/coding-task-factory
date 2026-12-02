@@ -34,3 +34,8 @@ The nop and oracle agents are controls for missing and correct implementations. 
 
 ## Reused components and tools
 Click 8.5.1 (BSD-3-Clause), pytest, Git, Docker, Harbor 0.25.0, GitHub Actions and OpenAI Codex for development assistance. The generator requires no model API or credentials. Click remains in its upstream repository and the environment fetches the exact commit at build time.
+
+## Walkthrough and observed failure
+[Watch the captioned demo](https://architmishra-15.github.io/coding-task-factory/). Reproduce the recorded mutation with `python experiment.py click` after installing pytest. It generates five packages in a temporary directory, verifies the daily-window reference, then removes midnight rollover. Six feature cases still pass and the overnight case detects the fault.
+
+Development correction: the initial slim Docker image omitted the less pager used by Click tests. Its first reference trial passed all eight new ByteSize cases but failed 24 upstream pager cases. The generator now installs less, and the workflow also checks regression JUnit output on nop runs to prevent that environment failure from masquerading as a valid baseline.
